@@ -16,6 +16,14 @@ zipalign -c 4 my-release.apk
 python3 scripts/check_apk.py my-release.apk
 ```
 
+## Alpha 3 verification
+
+Version code 3 retains the existing signing certificate. All 35 JVM tests pass, including 19 new login cases with synthetic Codex responses. The new cases cover browser return, activity recreation, a previously interrupted session, old installation data, mismatched browser and persisted account states, cancellation, notification cleanup, missing event IDs, and a closed pipe. The Android 13 fixture also exercises a low-memory exit reported by the platform. The fixtures use API 26 and 33 with no network, no credentials and no real device.
+
+The temporary foreground service is started from an explicit sign-in and is not sticky. It has no code, token or login URL in its notification. The app retains an interruption timestamp in private preferences and consumes it when checking the account after a restart. On Android 11 and newer, available system exit categories can help distinguish a crash from memory pressure. Only a new Codex account check can confirm a saved login after browser authorization. A killed CLI that has not saved credentials may still require a new device code.
+
+For device testing, install over the previous APK without clearing app data. Check any existing login first. During a new login, return from the browser both before and after device verification, then verify that the notification disappears, the account is recognized, and no duplicate device code appears. Repeat with cancellation, screen rotation, and process recreation. The original device exit has not been reproduced on hardware.
+
 ## Alpha 2 verification
 
 The 10 original JVM tests and six Robolectric cases pass. The new tests exercise the copy button with a synthetic device code on API 26, 28 and 33. They check that displaying a code leaves the clipboard alone, a tap writes just the displayed code with the sensitive flag, feedback is appropriate for the API level, and obsolete or canceled buttons cannot overwrite the clipboard. The clipboard tests use only JVM fixtures. No real device or login is involved. First test runs require access to Maven Central.

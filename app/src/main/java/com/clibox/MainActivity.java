@@ -35,10 +35,17 @@ public final class MainActivity extends Screen {
         if(focus!=null) state.putString("tool",focus.name());
     }
     @Override protected void onStart() {
-        super.onStart(); box.watch(listener); render(false);
+        super.onStart();
+        boolean login=box.resumeLogin();
+        if(login) { tab=0; focus=Tool.CODEX; }
+        box.watch(listener); render(login);
     }
     @Override protected void onStop() { box.unwatch(listener); super.onStop(); }
     @Override public void onBackPressed() {
+        if(box.signingIn || box.checkingLogin) {
+            message("仍在確認 Codex 登入。如要停止，請按「取消操作」。");
+            return;
+        }
         if(box.busy) { moveTaskToBack(true); return; }
         if(focus!=null || tab!=0) navigate(0,null);
         else super.onBackPressed();
@@ -94,9 +101,15 @@ public final class MainActivity extends Screen {
                 copy.setContentDescription("複製裝置碼");
                 codeRow.addView(copy,new LinearLayout.LayoutParams(WRAP,WRAP));
                 add(c,button("前往官方登入頁",MINT,INK,()->{
-                    try {startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(box.loginUrl)).addCategory(Intent.CATEGORY_BROWSABLE));}
-                    catch(ActivityNotFoundException e){message("未有可用瀏覽器");}
+                    if(!box.busy || box.canceled || !code.equals(box.deviceCode) || box.loginUrl.isEmpty()) return;
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(box.loginUrl))
+                                .addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    } catch(ActivityNotFoundException | SecurityException e) {
+                        message("未能開啟瀏覽器");
+                    }
                 }),12);
+                line(c,"完成授權後返回 CLI Box，等候手機確認登入。",13,0xffc0d7d2,false,10);
             }
             if(box.busy) {
                 ProgressBar progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
@@ -158,12 +171,8 @@ public final class MainActivity extends Screen {
         line(login,"帳戶與模型",17,INK,true,0);
         if(t==Tool.CODEX) {
             line(login,"用官方裝置碼授權，登入資料由 Codex 管理。",14,SUB,false,6);
-            action(login,"登入 ChatGPT",()->confirm("Codex 裝置登入",REGION+"\n\n只限自己發起的登入，請勿向其他人透露裝置碼。","開始",()->box.submit("向 Codex 取得裝置碼",box::signIn,null)));
-            add(login,button("檢查登入",FAINT,GREEN,()->box.submit("檢查 Codex",()->{
-                box.network(); try(Codex client=box.runner.codex(45)){
-                    client.init(); return client.signedIn()?"已登入 Codex":"未登入 Codex";
-                }
-            },null)),8);
+            action(login,"登入 ChatGPT",()->confirm("Codex 裝置登入",REGION+"\n\n登入期間會顯示臨時通知，方便返回 App。只限自己發起的登入，請勿向其他人透露裝置碼。","開始",box::beginLogin));
+            add(login,button("檢查登入",FAINT,GREEN,()->box.submit("檢查 Codex",()->box.checkAccount(false),null)),8);
             add(login,button("選擇模型",FAINT,GREEN,this::chooseModel),8);
             add(login,button("登出 Codex",FAINT,RED,()->confirm("登出 Codex","會清除 Codex 的本機登入。","登出",()->
                 box.submit("登出中",()->{ box.runner.command(t,30,null,"logout"); return "已登出 Codex"; },null))),8);

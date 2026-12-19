@@ -3,6 +3,7 @@
     <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <application android:allowBackup="false" android:label="CLI Box" android:name=".Box"
         android:usesCleartextTraffic="false" android:icon="@drawable/ic_box"
         android:theme="@style/BoxTheme">
@@ -15,6 +16,8 @@
         </activity>
         <activity android:name=".RequestActivity" android:exported="true"
             android:excludeFromRecents="true" android:taskAffinity="" />
+        <service android:name=".LoginService" android:exported="false"
+            android:foregroundServiceType="dataSync" />
         <service android:name=".Updates" android:permission="android.permission.BIND_JOB_SERVICE"
             android:exported="true"/>
     </application>

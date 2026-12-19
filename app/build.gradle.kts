@@ -9,8 +9,8 @@ android {
         // Sideload only. PRoot executes downloaded tools in app-private storage.
         //noinspection ExpiredTargetSdkVersion
         targetSdk = 28
-        versionCode = 2
-        versionName = "0.1.0-alpha.2"
+        versionCode = 3
+        versionName = "0.1.0-alpha.3"
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true

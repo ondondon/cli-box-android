@@ -1,6 +1,6 @@
 # CLI Box
 
-**Android ARM64 · Alpha · 繁體中文**  [下載測試版 APK](https://github.com/ondondon/cli-box-android/releases/tag/v0.1.0-alpha.2) · [跨 App 接入](docs/INTEGRATION.md) · [Build and test](docs/BUILD.md)
+**Android ARM64 · Alpha · 繁體中文**  [下載測試版 APK](https://github.com/ondondon/cli-box-android/releases/tag/v0.1.0-alpha.3) · [跨 App 接入](docs/INTEGRATION.md) · [Build and test](docs/BUILD.md)
 
 CLI Box 是獨立的 Android 工具管理器，用來安裝、啟動和更新 AI 命令列工具，並提供文字分析介面。
 
@@ -26,6 +26,15 @@ CLI Box 是獨立的 Android 工具管理器，用來安裝、啟動和更新 AI
 在「工具」選擇 Codex →「管理」→「登入 ChatGPT」。出現裝置碼後，按右邊的「複製」，再按「前往官方登入頁」貼上。請只在自己發起的官方登入頁使用。
 
 只有按掣時才會將當前裝置碼寫入剪貼簿，不會複製網址或其他文字。App 會按 [Android 剪貼簿指引](https://developer.android.com/develop/ui/views/touch-and-input/copy-paste) 標記敏感內容。取消或完成登入會移除按鈕，已複製的內容仍可能保留在系統或鍵盤的剪貼簿歷史。
+
+## 從瀏覽器返回 CLI Box
+
+**由 Alpha 1 或 Alpha 2 更新時直接覆蓋安裝，保留 App 資料。** 如之前已在瀏覽器授權，先到 Codex →「管理」→「檢查登入」。若舊版已留下登入檔案，Alpha 3 會在首次偵測到時向 Codex 確認。只有手機沒有可用登入才需要重新取碼。
+
+- 登入期間會啟動臨時前景服務。瀏覽器完成授權後，從最近使用的 App 返回 CLI Box，或在通知仍顯示時按一下通知。通知不含裝置碼或網址。登入結束或取消後服務會停止。
+- 瀏覽器確認授權後，CLI Box 會用新的 Codex 程序檢查本機登入狀態。這項檢查不會發送分析請求，亦不代表帳戶有模型額度。
+- 如 Android 關閉了 App，重開後會按未完成登入的時間記錄檢查已保存帳戶，不會自動重新取碼。若授權尚未交回手機，舊裝置碼無法恢復。
+- Android 11 或以上若提供相關記錄，復原時會在本機顯示上次因記憶體不足、崩潰或無回應退出的類別。此功能不讀取堆疊或上傳診斷記錄。前景服務仍可能被系統終止。
 
 ## 資料與權限
 

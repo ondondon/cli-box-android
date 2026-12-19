@@ -51,7 +51,34 @@ final class Codex implements AutoCloseable {
         send(obj("method","initialized"));
     }
     boolean signedIn() throws Exception {
-        return !call("account/read",obj("refreshToken",false)).isNull("account");
+        JSONObject account=call("account/read",obj("refreshToken",false)).optJSONObject("account");
+        return account!=null && !account.optString("type","").isEmpty();
+    }
+    interface Open { Codex connect(int seconds) throws Exception; }
+    static boolean savedAccount(Open open) throws Exception {
+        try(Codex fresh=open.connect(45)) {
+            fresh.init();
+            return fresh.signedIn();
+        }
+    }
+    // The browser confirms authorization. A new CLI process must also see the saved account.
+    static void deviceSession(Open open,BiConsumer<String,String> display,
+                              BooleanSupplier canceled,Runnable verifying) throws Exception {
+        boolean[] displayed={false};
+        try(Codex client=open.connect(900)) {
+            client.init();
+            if(client.signedIn()) return;
+            client.login((url,code)->{
+                display.accept(url,code);
+                displayed[0]=true;
+            });
+        } catch(EOFException failure) {
+            // The original pipe may close just after Codex saves an account.
+            if(!displayed[0] || canceled.getAsBoolean()) throw failure;
+        }
+        if(canceled.getAsBoolean()) throw new InterruptedException();
+        verifying.run();
+        check(savedAccount(open),"未能確認手機已保存登入。請先按「檢查登入」，如仍未登入，再取新裝置碼。");
     }
     void login(BiConsumer<String,String> display) throws Exception {
         JSONObject device=call("account/login/start",obj("type","chatgptDeviceCode"));
@@ -61,7 +88,8 @@ final class Codex implements AutoCloseable {
             JSONObject m=read();
             if(!"account/login/completed".equals(m.optString("method"))) continue;
             JSONObject params=m.getJSONObject("params");
-            if(!login.equals(params.optString("loginId"))) continue;
+            // The v2 completion event allows a null loginId. Never accept another explicit ID.
+            if(!params.isNull("loginId") && !login.equals(params.optString("loginId"))) continue;
             check(params.optBoolean("success"),"裝置授權未完成");
             return;
         }
