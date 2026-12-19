@@ -1,6 +1,6 @@
 # CLI Box
 
-**Android ARM64 · Alpha · 繁體中文**  [下載測試版 APK](https://github.com/ondondon/cli-box-android/releases/tag/v0.1.0-alpha.1) · [跨 App 接入](docs/INTEGRATION.md) · [Build and test](docs/BUILD.md)
+**Android ARM64 · Alpha · 繁體中文**  [下載測試版 APK](https://github.com/ondondon/cli-box-android/releases/tag/v0.1.0-alpha.2) · [跨 App 接入](docs/INTEGRATION.md) · [Build and test](docs/BUILD.md)
 
 CLI Box 是獨立的 Android 工具管理器，用來安裝、啟動和更新 AI 命令列工具，並提供文字分析介面。
 
@@ -20,6 +20,12 @@ CLI Box 是獨立的 Android 工具管理器，用來安裝、啟動和更新 AI
 | OpenCode | 個人 OpenCode Zen API Key，須指定 opencode/ 開頭的模型 ID | 不提供 |
 
 模型清單不保證帳戶擁有使用權。登入、模型供應、地區及計費受供應商規則限制。請先查閱 [OpenAI 支援地區](https://help.openai.com/en/articles/7947663-chatgpt-supported-countries)、[Anthropic 地區政策](https://www.anthropic.com/legal/supported-regions) 及 [Claude Code 使用條款](https://code.claude.com/docs/en/legal-and-compliance)。只在獲支援的地區使用合資格帳戶。Claude 訂閱登入不會提供給第三方應用。
+
+## 複製 Codex 裝置碼
+
+在「工具」選擇 Codex →「管理」→「登入 ChatGPT」。出現裝置碼後，按右邊的「複製」，再按「前往官方登入頁」貼上。請只在自己發起的官方登入頁使用。
+
+只有按掣時才會將當前裝置碼寫入剪貼簿，不會複製網址或其他文字。App 會按 [Android 剪貼簿指引](https://developer.android.com/develop/ui/views/touch-and-input/copy-paste) 標記敏感內容。取消或完成登入會移除按鈕，已複製的內容仍可能保留在系統或鍵盤的剪貼簿歷史。
 
 ## 資料與權限
 

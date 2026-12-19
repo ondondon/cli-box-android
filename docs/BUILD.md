@@ -16,6 +16,12 @@ zipalign -c 4 my-release.apk
 python3 scripts/check_apk.py my-release.apk
 ```
 
+## Alpha 2 verification
+
+The 10 original JVM tests and six Robolectric cases pass. The new tests exercise the copy button with a synthetic device code on API 26, 28 and 33. They check that displaying a code leaves the clipboard alone, a tap writes just the displayed code with the sensitive flag, feedback is appropriate for the API level, and obsolete or canceled buttons cannot overwrite the clipboard. The clipboard tests use only JVM fixtures. No real device or login is involved. First test runs require access to Maven Central.
+
+The release uses version code 2 and the Alpha 1 signing certificate. The application still downloads each CLI only on explicit installation. The APK packaging guard, signature and alignment checks pass.
+
 ## Alpha 1 evidence and limitations
 
 - Ten JVM tests cover clean-device update behavior, npm signatures and tampering, truncated updates, version ordering, archive and symlink handling, rejected approvals, device authorization correlation, completion states and input filtering.

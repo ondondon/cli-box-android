@@ -51,6 +51,23 @@ public final class MainActivity extends Screen {
         if(!box.busy || box.busy!=renderedBusy || !box.deviceCode.equals(lastCode)) render(true);
         else if(note!=null) { note.setText(box.status); body.setText(box.output); }
     }
+    private void copyDeviceCode(String shownCode) {
+        if(!box.busy || box.canceled || shownCode.isEmpty() || !shownCode.equals(box.deviceCode)) return;
+        ClipboardManager clipboard=getSystemService(ClipboardManager.class);
+        if(clipboard==null) { message("剪貼簿暫時無法使用"); return; }
+        ClipData clip=ClipData.newPlainText("Codex 裝置碼",shownCode);
+        PersistableBundle flags=new PersistableBundle();
+        String sensitive=Build.VERSION.SDK_INT>=33 ? ClipDescription.EXTRA_IS_SENSITIVE
+                : "android.content.extra.IS_SENSITIVE";
+        flags.putBoolean(sensitive,true);
+        clip.getDescription().setExtras(flags);
+        try {
+            clipboard.setPrimaryClip(clip);
+            if(Build.VERSION.SDK_INT<33) message("已複製裝置碼");
+        } catch(SecurityException denied) {
+            message("無法複製，請手動輸入裝置碼");
+        }
+    }
     void render(boolean top) {
         if(isFinishing() || isDestroyed()) return;
         page.removeAllViews(); bar.removeAllViews(); bar.setVisibility(View.VISIBLE);
@@ -65,8 +82,17 @@ public final class MainActivity extends Screen {
             LinearLayout c=card(INK);
             note=line(c,box.status,16,box.error?0xffffb18a:MINT,true,0);
             body=line(c,box.output,15,WHITE,false,6);
-            if(!box.deviceCode.isEmpty()) {
-                line(c,box.deviceCode,26,WHITE,true,4);
+            if(box.busy && !box.canceled && !box.deviceCode.isEmpty()) {
+                String code=box.deviceCode;
+                LinearLayout codeRow=row(); add(c,codeRow,4);
+                TextView value=label(code,26,WHITE,true);
+                value.setTextDirection(View.TEXT_DIRECTION_LTR);
+                value.setAutoSizeTextTypeUniformWithConfiguration(16,26,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+                value.setPadding(0,0,dp(8),0);
+                flex(codeRow,value,0);
+                Button copy=button("複製",0xff264243,MINT,()->copyDeviceCode(code));
+                copy.setContentDescription("複製裝置碼");
+                codeRow.addView(copy,new LinearLayout.LayoutParams(WRAP,WRAP));
                 add(c,button("前往官方登入頁",MINT,INK,()->{
                     try {startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(box.loginUrl)).addCategory(Intent.CATEGORY_BROWSABLE));}
                     catch(ActivityNotFoundException e){message("未有可用瀏覽器");}
